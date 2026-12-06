@@ -1,0 +1,14 @@
+== rev 3
+  VA LDO noise                          4.42 nV  ( -41.9 dB re DAC floor)
+  VCP noise (same LDO as VA)           13.97 nV  ( -31.9 dB re DAC floor)
+  3.3 V ripple via VA LDO               0.35 nV  ( -63.8 dB re DAC floor)
+  VBUS ripple via VP (bead only)     3527.16 nV  ( +16.1 dB re DAC floor)
+  RSS of supply paths                3527.19 nV  -> output noise rises by 16.2457 dB (0.55 uV becomes 3.570 uV)
+== rev 4
+  VA LDO noise                          4.42 nV  ( -41.9 dB re DAC floor)
+  VCP LDO noise                        13.97 nV  ( -31.9 dB re DAC floor)
+  3.3 V ripple via VA LDO               0.35 nV  ( -63.8 dB re DAC floor)
+  3.3 V ripple via VCP LDO              1.12 nV  ( -53.8 dB re DAC floor)
+  VP LDO noise                          2.00 nV  ( -48.8 dB re DAC floor)
+  VBUS ripple via VP LDO                1.98 nV  ( -48.9 dB re DAC floor)
+  RSS of supply paths                  14.96 nV  -> output noise rises by 0.0032 dB (0.55 uV becomes 0.550 uV)

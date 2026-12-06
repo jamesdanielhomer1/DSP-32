@@ -1,0 +1,37 @@
+* Output impedance vs an illustrative 2-way IEM load (not a specific product)
+* Load: dynamic woofer ~16 ohm with resonance bump + BA tweeter branch via crossover cap,
+* giving the swinging impedance typical of multi-driver IEMs (about 5 to 40 ohm).
+.param rout=0
+V1 in 0 AC 1
+Rs in out {rout}
+* woofer: Re=16, resonance bump at ~200 Hz (parallel RLC in series)
+Rw out w1 16
+Rr w1 0b 30
+Lr w1 0b 4.8m
+Cr w1 0b 130u
+* BA tweeter branch: series cap (crossover) + BA (R + L)
+Cx out t1 4.7u
+Rt t1 t2 6
+Lt t2 0b 0.5m
+Vsense 0b 0 0
+.control
+foreach r 0.05 0.5 1 2 4
+  alterparam rout = $r
+  reset
+  ac dec 100 20 20k
+  let mag = db(v(out))
+  let zl = v(out)/(-i(v1)) 
+  meas ac maxdb MAX mag
+  meas ac mindb MIN mag
+  let dev = maxdb - mindb
+  echo "ROUT $r ohm: response deviation $&dev dB"
+end
+alterparam rout = 0.05
+reset
+ac dec 100 20 20k
+let zl = abs(v(out)/(-i(v1)))
+meas ac zmax MAX zl
+meas ac zmin MIN zl
+echo "IEM impedance range: $&zmin to $&zmax ohm"
+.endc
+.end

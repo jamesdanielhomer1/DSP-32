@@ -1,0 +1,125 @@
+* Power sequencing (rev 4: VBUS snubber, VP from a 3.6 V LDO per DAC, VA/VCP/clock LDOs): plug-in inrush, rail order (CS43131: VP first, VP last) and unplug decay.
+* Behavioural models from datasheet numbers:
+*  U2 TPS22810: EN/UVLO 1.23 V rise / 1.13 V fall, R3/R4 = 200k/100k; slew SR = 46.62/CT(pF) V/us (Eq. 3), Ron 79 mOhm
+*  U3 TPS62840: UVLO 1.8 V, start-up delay 10 ms when EN ramps with VIN, soft start 120 us, 90 % efficiency
+*  U4-U6 TPS7A2018: start-up 750 us, 150 ohm active discharge when EN low, 50 mV dropout model
+*  Loads: S3 100 mA on 3.3 V; per CS43131 VA+VCP 20 mA, VD+VL 3 mA; XO/logic 6 mA; VP 20 mA each while playing
+*  Firmware: AUDIO_EN at 30 ms, RESET released at 35 ms; S3 brown-out (2.7 V) drops both. Unplug at 60 ms.
+.param ct_pf=100000 sr={46.62/ct_pf*1e6}
+* --- host + cable, contact opens at 60 ms
+Vhost h 0 5.0
+Rcab h c1 0.15
+Lcab c1 c2 1u
+Splug c2 vbus_in plug 0 swp
+Vplug plug 0 PWL(0 0 1u 1 60m 1 60.001m 0)
+.model swp sw vt=0.5 ron=0.01 roff=1e9
+C1 vbus_in 0 1u
+R9 vbus_in snb 1
+C16 snb 0 4.7u
+R3 vbus_in lsw_en 200k
+R4 lsw_en 0 100k
+* --- U2 TPS22810 (hysteretic EN comparator -> slew-limited switch, body diode VOUT->VIN)
+Vone one 0 1
+Sen one en2 lsw_en 0 swen
+.model swen sw vt=1.18 vh=0.05 ron=1 roff=1e9
+Ren en2 0 1k
+Cramp ramp 0 1u
+Bramp 0 ramp I = v(en2) > 0.5 ? (v(ramp) < 6 ? {sr}*1e-6 : 0) : -v(ramp)/1e3
+Bsw vbus_in vbus_sw I = max(min(v(vbus_in), v(ramp)) - v(vbus_sw), 0)/0.079
+Dbody vbus_sw vbus_in dbd
+.model dbd d is=1e-12 n=1.5
+* --- VBUS_SW capacitance (nominal: worst case for inrush)
+C3 vbus_sw 0 22u
+C4 vbus_sw 0 4.7u
+* --- VP rails: bead + R7/R8 1R + 10 uF, then U22/U23 TPS7A2036 (EN = IN, 750 us start, ~150 mV dropout at load),
+*     output 4.7 uF + 100 nF at the DAC VP pin
+* D26 Schottky (1 A, SOD-323, shared) stops VP_IN draining back into VBUS_SW at unplug; C15 + C17 (2 x 22 uF) hold it up
+D26 vbus_sw d7 dsch
+.model dsch d is=5u n=1.05 rs=0.08
+Lfb7 d7 f7 1.5u
+Rfb7 f7 vpin_l 1.2
+C15 vpin_l 0 22u
+C17 vpin_l 0 22u
+Rshare vpin_l vpin_r 1m
+Cvs vss 0 1u
+Bvs 0 vss I = v(vpin_l) > 1.6 ? (v(vss) < 1.1 ? 1e-6/0.75e-3 : 0) : -v(vss)/1e3
+.func vpi(vin, vo) { vin > 1.6 ? max(min(3.6*min(v(vss), 1), vin - 0.15) - vo, 0)/0.02 : -vo/150 }
+Bvl 0 vp_l I = vpi(v(vpin_l), v(vp_l))
+Bvli vpin_l 0 I = max(vpi(v(vpin_l), v(vp_l)), 0)
+Bvr 0 vp_r I = vpi(v(vpin_r), v(vp_r))
+Bvri vpin_r 0 I = max(vpi(v(vpin_r), v(vp_r)), 0)
+C212 vp_l 0 4.8u
+C242 vp_r 0 4.8u
+Bvpl vp_l 0 I = (v(rstn) > 1 ? 20m : 30u) * min(1, v(vp_l)/0.5)
+Bvpr vp_r 0 I = (v(rstn) > 1 ? 20m : 30u) * min(1, v(vp_r)/0.5)
+* --- U3 TPS62840 buck
+Sbk one ben vbus_sw 0 swbk
+.model swbk sw vt=1.65 vh=0.08 ron=1 roff=1e9
+Rben ben 0 1k
+Cdel del 0 1u
+Bdel 0 del I = v(ben) > 0.5 ? (v(del) < 1.2 ? 100e-6 : 0) : -v(del)/100
+* output current limited to ILIMF_SS max 0.3 A (soft start, Table 7.5); the 100 mA load never needs more here
+.func ibk() { min(max(min(3.3*min(max((v(del)-1)/0.012, 0), 1), v(vbus_sw) - 0.05) - v(v33), 0)/0.02, 0.3) }
+Bout 0 v33 I = ibk()
+Bin vbus_sw 0 I = ibk() * v(v33)/(0.9*max(v(vbus_sw), 1))
+C5 v33 0 44u
+Bs3 v33 0 I = 100m * min(1, v(v33)/0.5)
+* --- firmware-driven signals (0 / 3.3 V), dropped by S3 brown-out at 2.7 V
+Baen aen 0 V = (time > 30m && v(v33) > 2.7) ? 3.3 : 0
+Brst rstn 0 V = (time > 35m && v(v33) > 2.7) ? 3.3 : 0
+* --- LDO input filters: bead + 1R + 10 uF (analog), bead + 1 uF (digital)
+Lfb4 v33 f4 1.5u
+Rf4 f4 a_l 1.2
+C9 a_l 0 10u
+Lfb5 v33 f5 1.5u
+Rf5 f5 a_r 1.2
+C11 a_r 0 10u
+Lfb6 v33 f6 1.5u
+Rf6 f6 a_d 0.2
+C13 a_d 0 1u
+* --- shared soft-start for the three LDOs (AUDIO_EN), 750 us
+Css ss 0 1u
+Bss 0 ss I = v(aen) > 0.9 ? (v(ss) < 1.1 ? 1e-6/0.75e-3 : 0) : -v(ss)/1e3
+.func ldoi(vin, vo) { v(aen) > 0.9 ? max(min(1.8*min(v(ss), 1), vin - 0.05) - vo, 0)/0.02 : -vo/150 }
+Bl4 0 o_al I = ldoi(v(a_l), v(o_al))
+Bi4 a_l 0 I = max(ldoi(v(a_l), v(o_al)), 0)
+Bl5 0 o_ar I = ldoi(v(a_r), v(o_ar))
+Bi5 a_r 0 I = max(ldoi(v(a_r), v(o_ar)), 0)
+Bl6 0 o_d I = ldoi(v(a_d), v(o_d))
+Bi6 a_d 0 I = max(ldoi(v(a_d), v(o_d)), 0)
+C10 o_al 0 15u
+C12 o_ar 0 15u
+C14 o_d 0 6.6u
+Bla o_al 0 I = (v(rstn) > 1 ? 20m : 1m) * min(1, v(o_al)/0.3)
+Blb o_ar 0 I = (v(rstn) > 1 ? 20m : 1m) * min(1, v(o_ar)/0.3)
+Bld o_d 0 I = 12m * min(1, v(o_d)/0.3)
+.control
+tran 2u 80m 0 2u uic
+meas tran ipk MIN i(vhost) from=0.2m to=50m
+meas tran ipk_hp MIN i(vhost) from=0 to=0.2m
+meas tran t_sw45 WHEN v(vbus_sw)=4.5 RISE=1
+meas tran t_vp3 WHEN v(vp_l)=3.0 RISE=1
+meas tran t_33 WHEN v(v33)=3.2 RISE=1
+meas tran t_18a WHEN v(o_al)=1.7 RISE=1
+meas tran t_18d WHEN v(o_d)=1.7 RISE=1
+* unplug
+meas tran t_off WHEN v(en2)=0.5 FALL=LAST
+meas tran d_vp3 WHEN v(vp_l)=3.0 FALL=1
+meas tran d_bo WHEN v(v33)=2.7 FALL=1
+meas tran d_18a WHEN v(o_al)=0.9 FALL=1
+meas tran d_18d WHEN v(o_d)=0.9 FALL=1
+meas tran vp_end FIND v(vp_l) AT=79m
+meas tran vp_at18a FIND v(vp_l) WHEN v(o_al)=0.9 FALL=1
+meas tran vp_at18d FIND v(vp_l) WHEN v(o_d)=0.9 FALL=1
+meas tran vp_atbo FIND v(vp_l) WHEN v(v33)=2.7 FALL=1
+meas tran vpin_play FIND v(vpin_l) AT=50m
+let inrush_ma = -ipk*1000
+let hp_a = -ipk_hp
+echo "SEQ inrush peak through U2 (after the first 0.2 ms): $&inrush_ma mA; C1 hot-plug charge spike: $&hp_a A"
+echo "SEQ plug: VBUS_SW 4.5 V at $&t_sw45 s; VP_L 3.0 V at $&t_vp3 s; 3V3 at $&t_33 s; 1V8_AL at $&t_18a s; 1V8_D at $&t_18d s"
+echo "SEQ unplug@60ms: U2 off $&t_off s; VP_L<3.0 V at $&d_vp3 s; S3 brown-out (RESET low) at $&d_bo s; 1V8_AL<0.9 V at $&d_18a s; 1V8_D<0.9 V at $&d_18d s; VP_L still $&vp_end V at 79 ms"
+echo "SEQ VP_L when RESET falls $&vp_atbo V, when 1V8_D < 0.9 V $&vp_at18d V, when 1V8_AL < 0.9 V $&vp_at18a V; VP_IN while playing $&vpin_play V"
+set wr_singlescale
+wrdata power_seq_rev4.dat v(vbus_in) v(vbus_sw) v(vp_l) v(v33) v(o_al) v(o_d) v(rstn) i(vhost)
+.endc
+.end

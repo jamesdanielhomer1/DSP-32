@@ -1,0 +1,35 @@
+* Hot-plug snubber sweep (see hotplug.cir): effective (DC-bias derated) snubber C, R, cable R
+.param rsn=1 csn=4.7u rcab=0.15
+Vhost h 0 5.0
+Chost h hb 150u
+Rhb hb 0 0.05
+Rcab h c1 {rcab}
+Lcab c1 c2 1u
+Sw c2 vbus ctl 0 swmod
+Vctl ctl 0 PWL(0 0 10u 0 10.001u 1)
+.model swmod sw vt=0.5 ron=0.01 roff=1e9
+* C1 1 uF nominal X5R at 5 V bias -> about 0.6 uF effective
+C1 vbus n1 0.6u
+R1esr n1 0 0.005
+Rcl vbus k 2.5
+Dcl 0 k dz
+.model dz d bv=6.6 ibv=1m is=1e-14 rs=0.01
+Rsn vbus s1 {rsn}
+Csn s1 0 {csn}
+Rload vbus 0 10k
+.control
+foreach rc 0.15 0.08
+  foreach cs 2.5u 3.5u 5u
+    foreach rs 0.68 1 1.5 2.2
+      alterparam rcab = $rc
+      alterparam csn = $cs
+      alterparam rsn = $rs
+      reset
+      tran 2n 60u 0 5n
+      meas tran vpk MAX v(vbus) from=10u to=60u
+      echo "SWEEP rcab=$rc Csn_eff=$cs Rsn=$rs peak=$&vpk"
+    end
+  end
+end
+.endc
+.end

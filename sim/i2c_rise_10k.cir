@@ -1,0 +1,27 @@
+* DAC I2C bus rise time through PCA9306: 2.2k pull-ups on both sides (1.8 V and 3.3 V).
+* Bus capacitance: S3 pin + trace 15 pF on the 3.3 V side; 2 x CS43131 + trace 25 pF on the 1.8 V side.
+* PCA9306 pass FET: gate (VREF2/EN) sits at VREF1 + Vth; modelled as NMOS with Vth 0.6 V, Ron ~3.5 ohm.
+Vdd33 v33 0 3.3
+Vdd18 v18 0 1.8
+Vg g 0 2.4
+Rpu1 v18 b18 10k
+Rpu2 v33 b33 10k
+C18 b18 0 25p
+C33 b33 0 15p
+M1 b18 g b33 b33 nch w=2000u l=1u
+.model nch nmos level=1 vto=0.6 kp=200u
+* open-drain driver on the 3.3 V side (S3) releases at 1 us
+Sdrv b33 0 ctl 0 swd
+Vctl ctl 0 PWL(0 1 1u 1 1.001u 0)
+.model swd sw vt=0.5 ron=20 roff=1e12
+.control
+tran 1n 5u
+meas tran t18a WHEN v(b18)=0.54 RISE=1
+meas tran t18b WHEN v(b18)=1.26 RISE=1
+meas tran t33a WHEN v(b33)=0.99 RISE=1
+meas tran t33b WHEN v(b33)=2.31 RISE=1
+let tr18 = (t18b - t18a)*1e9
+let tr33 = (t33b - t33a)*1e9
+echo "I2C(10k) rise 30-70 %: 1.8 V side $&tr18 ns, 3.3 V side $&tr33 ns (Fm limit 300 ns, Fm+ 120 ns)"
+.endc
+.end

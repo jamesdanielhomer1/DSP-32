@@ -1,0 +1,39 @@
+* VP filter options (see supply_filters.cir): bead only (as drawn), bead + 1R, 1R only (replace the bead)
+.param lb=1.5u rs=0.2 rp=600
+Vbus vb 0 DC 5 AC 1
+Lfb vb f {lb}
+Rfbp vb f {rp}
+Rs f vp {rs}
+C15 vp c15e 4u
+Rc15 c15e 0 5m
+C213 vp 0 2u
+C212 vp 0 0.1u
+Rvp vp 0 250
+.control
+foreach k 1 2 3
+  if $k = 1
+    alterparam lb = 1.5u
+    alterparam rs = 0.2
+    alterparam rp = 600
+    set lab = "bead (as drawn)"
+  end
+  if $k = 2
+    alterparam rs = 1.2
+    set lab = "bead + 1R"
+  end
+  if $k = 3
+    alterparam lb = 1n
+    alterparam rs = 1.0
+    alterparam rp = 1e9
+    set lab = "1R only"
+  end
+  reset
+  ac dec 200 1k 10meg
+  let g = db(v(vp))
+  meas ac pk MAX g
+  meas ac a100k FIND g AT=100k
+  meas ac a1m FIND g AT=1meg
+  echo "VPOPT $lab: peak $&pk dB, 100 kHz $&a100k dB, 1 MHz $&a1m dB"
+end
+.endc
+.end

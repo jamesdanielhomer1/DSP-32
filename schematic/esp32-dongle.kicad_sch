@@ -1,0 +1,124 @@
+(kicad_sch
+  (version 20230121)
+  (generator eeschema)
+  (uuid "511a1eac-8a62-529a-b710-be105f78058e")
+  (paper "A3")
+  (title_block
+    (title "ESP32-S3 Dongle DAC/DSP")
+    (date "2026-12-06")
+    (rev "A-draft rev 4"))
+  (lib_symbols)
+  (sheet
+    (at 25.4 40)
+    (size 60 20)
+    (fields_autoplaced)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0))
+    (uuid "625acfd0-c096-5489-b921-c03195833ccd")
+    (property "Sheetname" "Power and USB"
+      (at 25.4 39.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "power.kicad_sch"
+      (at 25.4 60.6 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "esp32-dongle"
+        (path "/511a1eac-8a62-529a-b710-be105f78058e"
+          (page "2")))))
+  (sheet
+    (at 100.4 40)
+    (size 60 20)
+    (fields_autoplaced)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0))
+    (uuid "b7995364-694e-5ad8-b24e-e7dc66c4bc81")
+    (property "Sheetname" "MCU"
+      (at 100.4 39.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "mcu.kicad_sch"
+      (at 100.4 60.6 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "esp32-dongle"
+        (path "/511a1eac-8a62-529a-b710-be105f78058e"
+          (page "3")))))
+  (sheet
+    (at 175.4 40)
+    (size 60 20)
+    (fields_autoplaced)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0))
+    (uuid "9b959cb3-4e61-5018-bf8e-a1d508d7975a")
+    (property "Sheetname" "Audio"
+      (at 175.4 39.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "audio.kicad_sch"
+      (at 175.4 60.6 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "esp32-dongle"
+        (path "/511a1eac-8a62-529a-b710-be105f78058e"
+          (page "4")))))
+  (sheet
+    (at 250.4 40)
+    (size 60 20)
+    (fields_autoplaced)
+    (stroke
+      (width 0.1524)
+      (type solid))
+    (fill
+      (color 0 0 0 0))
+    (uuid "804d8042-b62f-5704-88a6-64e4610a9bd6")
+    (property "Sheetname" "Clocks and level shift"
+      (at 250.4 39.3 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left bottom)))
+    (property "Sheetfile" "clocks.kicad_sch"
+      (at 250.4 60.6 0)
+      (effects
+        (font
+          (size 1.27 1.27))
+        (justify left top)))
+    (instances
+      (project "esp32-dongle"
+        (path "/511a1eac-8a62-529a-b710-be105f78058e"
+          (page "5")))))
+  (text "ESP32-S3 dongle DAC/DSP, rev A draft.\nSheets: power and USB, MCU, audio (2 x CS43131 dual-mono + jacks),\nclocks and level shifting. Single-sided: every part on one face.\nGenerated from tools/design.py; see README.md for the checks run on it."
+    (at 25.4 110 0)
+    (effects
+      (font
+        (size 2 2))
+      (justify left top))
+    (uuid "f4f0c22d-980e-5deb-a028-598f5686f350"))
+  (sheet_instances
+    (path "/"
+      (page "1"))))

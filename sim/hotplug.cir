@@ -1,0 +1,59 @@
+* USB-C hot-plug: VBUS ringing at the dongle (C1 = 1 uF ceramic) vs TPS22917 VIN abs max 6 V
+* Host port: 5.0 V with 150 uF bulk (ESR 50 mOhm). Cable + plug: 1 m, L = 1 uH, R = 0.15 ohm round trip.
+* USBLC6-2SC6 VBUS-GND clamp: VBR >= 6 V; modelled as a zener knee 6.6 V with 2.5 ohm dynamic R (approximate).
+.param rsn=1 csn=4.7u useclamp=1 usesnub=0
+Vhost h 0 5.0
+Chost h hb 150u
+Rhb hb 0 0.05
+Rcab h c1 0.15
+Lcab c1 c2 1u
+* contact closure at t = 10 us
+Sw c2 vbus ctl 0 swmod
+Vctl ctl 0 PWL(0 0 10u 0 10.001u 1)
+.model swmod sw vt=0.5 ron=0.01 roff=1e9
+* dongle input: C1 1 uF X5R (ESR 5 mOhm, ESL 0.5 nH)
+C1 vbus n1 1u
+R1esr n1 n2 0.005
+L1esl n2 0 0.5n
+* USBLC6 VBUS clamp (switched in/out by useclamp)
+Rcl vbus k {useclamp > 0.5 ? 2.5 : 1e9}
+Dcl 0 k dz
+.model dz d bv=6.6 ibv=1m is=1e-14 rs=0.01
+* proposed RC snubber across VBUS
+Rsn vbus s1 {usesnub > 0.5 ? rsn : 1e9}
+Csn s1 0 {csn}
+* TPS22917 input: off at first (ON follows VIN but tON >> ringing period) -> ~0 load
+Rload vbus 0 10k
+.tran 2n 60u 0 5n
+.control
+let cases = 4
+foreach k 1 2 3 4
+  if $k = 1
+    alterparam useclamp = 0
+    alterparam usesnub = 0
+    set lab = "1 uF only, no clamp"
+  end
+  if $k = 2
+    alterparam useclamp = 1
+    alterparam usesnub = 0
+    set lab = "1 uF + USBLC6 clamp (as drawn)"
+  end
+  if $k = 3
+    alterparam useclamp = 1
+    alterparam usesnub = 1
+    set lab = "+ RC snubber 1R + 4.7uF"
+  end
+  if $k = 4
+    alterparam useclamp = 1
+    alterparam usesnub = 1
+    alterparam rsn = 0.47
+    set lab = "+ RC snubber 0.47R + 4.7uF"
+  end
+  reset
+  tran 2n 60u 0 5n
+  meas tran vpk MAX v(vbus) from=10u to=60u
+  meas tran ipk MAX i(vhost) from=10u to=60u
+  echo "HOTPLUG case $k ($lab): VBUS peak $&vpk V"
+end
+.endc
+.end

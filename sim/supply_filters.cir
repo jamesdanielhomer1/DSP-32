@@ -1,0 +1,42 @@
+* Supply filters, small-signal: buck ripple (1.8 MHz) into the DAC analog rails, and VBUS noise into VP.
+* Bead 600R@100M modelled as 0.2 ohm + 1.5 uH (series) || 600 ohm (loss) -- low-frequency approximation.
+* Capacitors at DC-bias-derated values (0603 10 uF at 3.3 V ~ 6 uF; at 5 V ~ 4 uF).
+.param r5=1
+* ---- analog LDO input: +3V3 -> FB4 -> R5 -> C9 -> LDO input (LDO modelled as 20 mA load)
+Vin33 v33 0 DC 3.3 AC 1
+Lfb4 v33 f4 1.5u
+Rfbp v33 f4 600
+Rfb4 f4 f4b 0.2
+R5 f4b a_l {r5}
+C9 a_l c9e 6u
+Rc9 c9e 0 5m
+Rld a_l 0 90
+* ---- VP: VBUS_SW -> FB7 -> 10 uF + 4.7 uF + 100 nF -> CS43131 VP (20 mA)
+Vbus vb 0 DC 5 AC 1
+Lfb7 vb f7 1.5u
+Rfb7p vb f7 600
+Rfb7 f7 vp 0.2
+C15 vp c15e 4u
+Rc15 c15e 0 5m
+C213 vp 0 2u
+C212 vp 0 0.1u
+Rvp vp 0 250
+.control
+foreach r 1 0.01
+  alterparam r5 = $r
+  reset
+  ac dec 200 1k 10meg
+  let g = db(v(a_l))
+  meas ac pk MAX g
+  meas ac fpk WHEN g=pk
+  meas ac at18 FIND g AT=1.8meg
+  echo "FILT R5=$r ohm: LDO-input gain peak $&pk dB at $&fpk Hz; buck 1.8 MHz attenuation $&at18 dB"
+end
+let gvp = db(v(vp))
+meas ac vpk MAX gvp
+meas ac fvp WHEN gvp=vpk
+meas ac vp1k FIND gvp AT=1k
+meas ac vp1m FIND gvp AT=1meg
+echo "FILT VP: gain peak $&vpk dB at $&fvp Hz; at 1 kHz $&vp1k dB; at 1 MHz $&vp1m dB"
+.endc
+.end

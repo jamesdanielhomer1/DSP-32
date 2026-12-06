@@ -1,0 +1,34 @@
+(version 1)
+# Layout rules for audio performance and assembly (KiCad custom DRC).  Values are rev A starting points.
+
+(rule "Assembler minimums (JLC 4-layer standard)"
+  (constraint track_width (min 0.1mm)) (constraint clearance (min 0.1mm))
+  (constraint hole_size (min 0.2mm)) (constraint annular_width (min 0.125mm)))
+
+(rule "Headphone legs: wide, short, low resistance"
+  (condition "A.NetClass == 'HP_OUT'")
+  (constraint track_width (min 0.4mm) (opt 0.5mm)))
+
+(rule "Keep clocks and I2S away from the headphone legs and HPREF"
+  (condition "A.NetClass == 'Clock' && (B.NetClass == 'HP_OUT' || B.NetClass == 'HP_REF')")
+  (constraint clearance (min 1.0mm)))
+
+(rule "Keep clocks and I2S away from the FILT+/FILT- and VA networks (DS1155F2 Sec. 8.2)"
+  (condition "A.NetClass == 'Clock' && B.NetClass == 'Analog_supply'")
+  (constraint clearance (min 0.5mm)))
+
+(rule "Buck switch node isolated from other copper"
+  (condition "A.NetName == 'BUCK_SW' && B.NetName != 'GND' && (B.Type == 'Track' || B.Type == 'Via' || B.Type == 'Zone')")
+  (constraint clearance (min 0.5mm)))
+
+(rule "Headphone legs never on the outer layer next to the RF feed"
+  (condition "A.NetClass == 'HP_OUT' && B.NetClass == 'RF'")
+  (constraint clearance (min 5mm)))
+
+(rule "Courtyard spacing for pick-and-place and rework"
+  (condition "A.Type == 'Footprint' && B.Type == 'Footprint'")
+  (constraint courtyard_clearance (min 0.15mm)))
+
+(rule "No parts close to the board edge (depanelling stress on MLCCs)"
+  (condition "A.Type == 'Pad' && A.Fabrication_Property != 'Fiducial pad'")
+  (constraint edge_clearance (min 0.5mm)))

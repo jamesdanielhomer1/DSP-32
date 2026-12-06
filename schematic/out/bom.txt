@@ -1,0 +1,44 @@
+  1  USB_C_Plug_USB2.0    USB-C plug (USB 2.0), mid-moun                            J1
+  1  R_Small              5.1k                           R_0402_1005Metric          R1
+  1  USBLC6-2SC6          USBLC6-2SC6                                               U1
+  1  C_Small              1u 25V X7R                     C_0402_1005Metric          C1
+  7  R_Small              1R                             R_0402_1005Metric          R9 R5 R6 R10 R11 R12 R7
+  4  C_Small              4.7u 25V X7R                   C_0805_2012Metric          C16 C4 C213 C243
+  5  D_TVS                ESD 5V bidir                   D_0402_1005Metric          D25 D20 D21 D22 D23
+  1  TPS22810DBV          TPS22810DBVR                                              U2
+ 19  C_Small              100n                           C_0402_1005Metric          C2 C32 C33 C34 C35 C200 C201 C212 C214 C230 C231 C242 ...
+  2  R_Small              200k                           R_0402_1005Metric          R3 R43
+  3  R_Small              100k                           R_0402_1005Metric          R4 R35 R42
+  3  C_Small              22u 25V                        C_0805_2012Metric          C3 C15 C17
+  1  TPS62840DLC          TPS62840DLCR                                              U3
+  1  R_Small              267k                           R_0402_1005Metric          R2
+  1  L_Small              2.2u DFE201610E                L_Murata_DFE201610P        L1
+  2  C_Small              22u                            C_0603_1608Metric          C5 C6
+  7  FerriteBead_Small    600R@100M                      L_0402_1005Metric          FB4 FB5 FB9 FB10 FB6 FB11 FB7
+  6  C_Small              10u                            C_0603_1608Metric          C9 C11 C18 C20 C22 C30
+  6  TPS7A20xxDQN         TPS7A2018PDQNR                                            U4 U5 U7 U8 U6 U9
+ 22  C_Small              2.2u                           C_0402_1005Metric          C10 C12 C19 C21 C14 C23 C202 C204 C206 C207 C208 C209 ...
+  4  C_Small              1u                             C_0402_1005Metric          C13 C31 C36 C37
+  1  D_Schottky           B5819WS 1A 40V Schottky        D_SOD-323                  D26
+  2  TPS7A20xxDQN         TPS7A2036PDQNR                                            U22 U23
+  1  ESP32-S3             ESP32-S3FN8                                               U10
+  8  R_Small              10k                            R_0402_1005Metric          R30 R36 R37 R38 R44 R45 R46 R47
+  8  R_Small              22R                            R_0402_1005Metric          R53 R48 R49 R40 R41 R50 R51 R52
+  1  Crystal_GND24        40MHz 10ppm CL=8pF             Crystal_SMD_2016-4Pin_2.0x Y1
+  2  C_Small              TBD (CL) C0G                   C_0402_1005Metric          C38 C39
+  1  L_Small              0R (tune)                      L_0402_1005Metric          L10
+  1  Antenna_Chip         2.4GHz chip antenna            Johanson_2450AT18x100      AE1
+  1  SW_Push              Side-actuated tact             Panasonic_EVQPUL_EVQPUC    SW1
+  2  R_Small              1k                             R_0402_1005Metric          R54 R55
+  1  LED_ARGB             RGB LED common anode, low-Vf b LED_RGB_1210               D1
+  3  R_Small              470R                           R_0402_1005Metric          R31 R32 R33
+  2  CS43131              CS43131-CNZ                                               U20 U21
+  4  C_Small              15u                            C_0603_1608Metric          C203 C205 C233 C235
+  1  Jack_4.4mm_Pentaconn 4.4mm balanced                                            J20
+  1  Jack_3.5mm_TRS_Det   3.5mm single-ended                                        J21
+  1  ASE-xxxMHz           24.576MHz XO 1.8V low-jitter   Oscillator_SMD_Kyocera_KC2 X1
+  1  ASE-xxxMHz           22.5792MHz XO 1.8V low-jitter  Oscillator_SMD_Kyocera_KC2 X2
+  1  74LVC1G04            74LVC1G04GW                    SOT-353_SC-70-5            U30
+  1  SN74AVC4T245PW       SN74AXC4T245PWR                TSSOP-16_4.4x5mm_P0.65mm   U31
+  1  PCA9306DC            PCA9306DCUR                    VSSOP-8_2.3x2mm_P0.5mm     U32
+TOTAL placements 143, BOM lines 43
