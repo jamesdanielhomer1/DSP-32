@@ -5,6 +5,7 @@ dual-mono, with 3.5 mm single-ended and 4.4 mm balanced outputs.
 
 | Path | What |
 | --- | --- |
+| `docs/spec.md` | Hardware design spec: decisions, power tree, layout rules, sim results, BOM, risks |
 | `HANDOFF.md` | Current state, open decisions, next steps, how to regenerate |
 | `schematic/` | KiCad 7 project: schematic sheets, `esp32-dongle.kicad_pcb` (placed, not routed), rules |
 | `schematic/tools/` | Python generators: `design.py` (circuit), `schgen.py`, `verify.py`, `bom.py`, `pcbgen.py`, `pcbcheck.py` |
